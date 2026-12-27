@@ -12,7 +12,7 @@ LOCAL_IMG="/tmp/kindle_weather.png"
 TS="$(date +%s)"
 
 find_fbink() {
-    for p in /mnt/us/linkss/bin/fbink /mnt/us/koreader/fbink /usr/bin/fbink /mnt/us/extensions/MRInstaller/bin/PW2/fbink; do
+    for p in /mnt/us/libkh/bin/fbink /mnt/us/linkss/bin/fbink /mnt/us/koreader/fbink /usr/bin/fbink /mnt/us/extensions/MRInstaller/bin/PW2/fbink; do
         if [ -x "$p" ]; then
             echo "$p"
             return 0
