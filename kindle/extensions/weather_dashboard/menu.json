@@ -5,29 +5,36 @@
             "priority": 1,
             "items": [
                 {
-                    "name": "Start 30m Dashboard (Standard)",
+                    "name": "Start 30m Dashboard (Kiosk - No UI)",
                     "priority": 1,
                     "action": "bin/start.sh",
-                    "params": "normal",
+                    "params": "normal kiosk",
                     "exitmenu": true
                 },
                 {
-                    "name": "Start 30m Dashboard (Flipped 180)",
+                    "name": "Start 30m Dashboard (Kiosk - Flipped 180)",
                     "priority": 2,
                     "action": "bin/start.sh",
-                    "params": "flip",
+                    "params": "flip kiosk",
+                    "exitmenu": true
+                },
+                {
+                    "name": "Start 30m Dashboard (Overlay Mode)",
+                    "priority": 3,
+                    "action": "bin/start.sh",
+                    "params": "normal overlay",
                     "exitmenu": true
                 },
                 {
                     "name": "Test Refresh Once",
-                    "priority": 3,
+                    "priority": 4,
                     "action": "bin/refresh_once.sh",
                     "params": "normal",
                     "exitmenu": false
                 },
                 {
                     "name": "Stop Dashboard & Restore Kindle UI",
-                    "priority": 4,
+                    "priority": 5,
                     "action": "bin/stop.sh",
                     "exitmenu": true
                 }
