@@ -1,5 +1,5 @@
 #!/bin/sh
-# Launches the 30-minute weather dashboard loop in the background.
+# Launches the 30-minute weather dashboard loop cleanly detached from KUAL.
 MODE="${1:-normal}"
 BASE_DIR="/mnt/us/extensions/weather_dashboard"
 PID_FILE="/tmp/weather_dashboard.pid"
@@ -12,5 +12,10 @@ if [ -f "$PID_FILE" ]; then
     rm -f "$PID_FILE"
 fi
 
-nohup /bin/sh "$BASE_DIR/bin/loop.sh" "$MODE" >> "$LOG_FILE" 2>&1 &
+# Detach cleanly so KUAL closing doesn't terminate the loop
+if command -v setsid >/dev/null 2>&1; then
+    setsid /bin/sh "$BASE_DIR/bin/loop.sh" "$MODE" </dev/null >> "$LOG_FILE" 2>&1 &
+else
+    nohup /bin/sh "$BASE_DIR/bin/loop.sh" "$MODE" </dev/null >> "$LOG_FILE" 2>&1 &
+fi
 echo $! > "$PID_FILE"

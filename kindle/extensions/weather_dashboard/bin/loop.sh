@@ -33,19 +33,19 @@ render_image() {
     fi
 }
 
-echo "[$(date)] Starting weather dashboard (mode=$MODE, url=$IMAGE_URL)"
+echo "[$(date)] Starting weather dashboard (mode=$MODE, fbink=$FBINK, url=$IMAGE_URL)"
 
-# Pause Kindle GUI & screensaver while dashboard mode is active
+# Prevent screensaver while dashboard is running (keep lab126_gui alive so Wi-Fi stays up
+# and GUI teardown doesn't wipe the framebuffer to white!)
 lipc-set-prop com.lab126.powerd preventScreenSaver 1 2>/dev/null || true
-sleep 2
-stop lab126_gui 2>/dev/null || /etc/init.d/framework stop 2>/dev/null || true
+
+# Give KUAL 4 seconds to finish closing its menu before we paint over the screen
+sleep 4
 
 while true; do
-    # Wake Wi-Fi if asleep
+    # Ensure Wi-Fi is awake
     lipc-set-prop com.lab126.cmd wirelessEnable 1 2>/dev/null || true
-    sleep 5
 
-    # Cache-busting query string so CDN/proxy always serves fresh PNG
     TS="$(date +%s)"
     if curl -fsSL --connect-timeout 20 --max-time 45 "${IMAGE_URL}?t=${TS}" -o "${LOCAL_IMG}.tmp"; then
         mv "${LOCAL_IMG}.tmp" "$LOCAL_IMG"
