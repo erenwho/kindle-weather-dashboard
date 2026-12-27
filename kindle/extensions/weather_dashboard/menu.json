@@ -1,0 +1,37 @@
+{
+    "items": [
+        {
+            "name": "Weather Dashboard",
+            "priority": 1,
+            "items": [
+                {
+                    "name": "Start 30m Dashboard (Standard)",
+                    "priority": 1,
+                    "action": "bin/start.sh",
+                    "params": "normal",
+                    "exitmenu": true
+                },
+                {
+                    "name": "Start 30m Dashboard (Flipped 180)",
+                    "priority": 2,
+                    "action": "bin/start.sh",
+                    "params": "flip",
+                    "exitmenu": true
+                },
+                {
+                    "name": "Test Refresh Once",
+                    "priority": 3,
+                    "action": "bin/refresh_once.sh",
+                    "params": "normal",
+                    "exitmenu": false
+                },
+                {
+                    "name": "Stop Dashboard & Restore Kindle UI",
+                    "priority": 4,
+                    "action": "bin/stop.sh",
+                    "exitmenu": true
+                }
+            ]
+        }
+    ]
+}
