@@ -1,0 +1,10 @@
+[project]
+name = "kindle-weather-dashboard"
+version = "0.1.0"
+description = "E-ink weather, AQI, and RPG-debuff cat dashboard generator for Jacksonville, FL"
+requires-python = ">=3.11"
+dependencies = [
+    "pillow>=11.0.0",
+    "requests>=2.32.0",
+    "tzdata>=2025.1",
+]

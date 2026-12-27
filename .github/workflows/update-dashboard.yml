@@ -1,0 +1,92 @@
+name: Update Kindle Weather Dashboard
+
+on:
+  schedule:
+    # Runs every 30 minutes
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+  push:
+    branches: ["main"]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install crisp e-ink fonts (DejaVu Sans)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-dejavu-core
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install dependencies
+        run: uv sync --frozen || uv sync
+
+      - name: Render Jacksonville dashboards for Paperwhite 4
+        run: |
+          mkdir -p _site
+          # Landscape version (1448x1072) for browser preview
+          uv run python main.py --preset paperwhite4 --out _site/dashboard.png
+          # Rotated 90° clockwise (1072x1448) for Kindle Paperwhite 4 native framebuffer
+          uv run python main.py --preset paperwhite4 --rotate 90 --out _site/kindle_pw4.png
+          # Rotated 270° clockwise (1072x1448) if standing Kindle with USB port on opposite side
+          uv run python main.py --preset paperwhite4 --rotate 270 --out _site/kindle_pw4_flip.png
+
+      - name: Create simple preview page
+        run: |
+          cat << 'EOF' > _site/index.html
+          <!doctype html>
+          <html lang="en">
+          <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <meta http-equiv="refresh" content="1800">
+            <title>Jacksonville Kindle Weather Dashboard</title>
+            <style>
+              body { margin: 0; background: #111; color: #eee; font-family: system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 16px; box-sizing: border-box; }
+              img { max-width: 100%; height: auto; border-radius: 10px; box-shadow: 0 8px 30px rgba(0,0,0,0.5); background: #fff; }
+              p { margin-top: 14px; font-size: 14px; color: #aaa; }
+              a { color: #8be; }
+            </style>
+          </head>
+          <body>
+            <img src="dashboard.png" alt="Jacksonville Weather Dashboard">
+            <p>
+              Kindle PW4 framebuffer URL:
+              <a href="kindle_pw4.png">kindle_pw4.png</a> ·
+              <a href="kindle_pw4_flip.png">kindle_pw4_flip.png</a>
+            </p>
+          </body>
+          </html>
+          EOF
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
